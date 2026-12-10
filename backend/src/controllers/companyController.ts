@@ -1,13 +1,8 @@
 import fs from 'fs';
 import { PrismaClient } from '@prisma/client';
-import { createRequire } from 'module';
 import authService from '../services/authService.js';
 import { UPLOAD_DIR } from '../config/constants.js';
 import { invalidateVectorStore } from '../utils/vectorStore.js';
-
-const require = createRequire(import.meta.url);
-const pdfParse = require('pdf-parse');
-const mammoth = require('mammoth');
 
 const prisma = new PrismaClient();
 
@@ -157,12 +152,23 @@ export class CompanyController {
 
       if (file.mimetype === 'application/pdf') {
         const dataBuffer = fs.readFileSync(file.path);
-        const data = await pdfParse(dataBuffer);
-        content = data.text;
+        const pdfMod: any = await import('pdf-parse');
+        if (typeof pdfMod.PDFParse === 'function') {
+          const parser = new pdfMod.PDFParse({ data: dataBuffer });
+          const result = await parser.getText();
+          content = result.text || '';
+          await parser.destroy?.();
+        } else {
+          const pdfFn = typeof pdfMod.default === 'function' ? pdfMod.default : pdfMod;
+          const data = await pdfFn(dataBuffer);
+          content = data.text || '';
+        }
       } else if (
         file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
         file.mimetype === 'application/msword'
       ) {
+        const mammothMod: any = await import('mammoth');
+        const mammoth = mammothMod.default || mammothMod;
         const result = await mammoth.extractRawText({ path: file.path });
         content = result.value;
       } else {

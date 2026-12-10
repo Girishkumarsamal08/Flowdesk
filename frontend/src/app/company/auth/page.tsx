@@ -53,9 +53,16 @@ export default function AuthPage() {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      const raw = await res.text();
+      let data: any = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error(raw || `Server error (HTTP ${res.status})`);
+      }
+
       if (!res.ok) {
-        throw new Error(data.message || "Something went wrong");
+        throw new Error(data.message || data.error || `Request failed (HTTP ${res.status})`);
       }
 
       localStorage.setItem("token", data.token);

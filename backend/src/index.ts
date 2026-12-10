@@ -2,10 +2,12 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// Load .env — root first, then local backend/.env for overrides
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });   // Flowdesk/.env
-dotenv.config({ path: path.resolve(__dirname, '../.env') });      // backend/.env (override)
+// Load .env locally — Vercel injects environment variables directly
+if (!process.env.VERCEL && typeof import.meta?.url === 'string') {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });   // Flowdesk/.env
+  dotenv.config({ path: path.resolve(__dirname, '../.env') });      // backend/.env (override)
+}
 
 import express, { type Application } from 'express';
 import cors from 'cors';
