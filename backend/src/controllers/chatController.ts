@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import chatService from '../services/chatService.js';
-
-const prisma = new PrismaClient();
 
 export class ChatController {
   async chat(req: any, res: any) {

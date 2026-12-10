@@ -1,10 +1,8 @@
 import fs from 'fs';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import authService from '../services/authService.js';
 import { UPLOAD_DIR } from '../config/constants.js';
 import { invalidateVectorStore } from '../utils/vectorStore.js';
-
-const prisma = new PrismaClient();
 
 export class CompanyController {
   // ──────────────────────────────────────────────

@@ -1,8 +1,7 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import { getLLM } from '../config/llm.js';
 import { ensureVectorStoreLoaded } from '../utils/vectorStore.js';
-
-const prisma = new PrismaClient();
 
 export class ChatService {
   async classifyIssue(message: string): Promise<any> {

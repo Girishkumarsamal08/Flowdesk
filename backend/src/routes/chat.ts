@@ -1,11 +1,11 @@
 import express, { type Router } from 'express';
 import { ChatGroq } from '@langchain/groq';
 import { ChatOpenAI } from '@langchain/openai';
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import { authenticate } from '../middleware/auth.js';
 import { ensureVectorStoreLoaded } from '../utils/vectorStore.js';
 
-const prisma = new PrismaClient();
 const router: Router = express.Router();
 
 

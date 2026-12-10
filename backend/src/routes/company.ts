@@ -1,3 +1,4 @@
+import fs from 'fs';
 import express, { type Router } from 'express';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
@@ -5,7 +6,13 @@ import companyController from '../controllers/companyController.js';
 import { UPLOAD_DIR } from '../config/constants.js';
 
 const router: Router = express.Router();
-const upload = multer({ dest: UPLOAD_DIR });
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+    cb(null, UPLOAD_DIR);
+  },
+});
+const upload = multer({ storage });
 
 // ── Smoke-test ────────────────────────────────────────────────────────────────
 router.get('/test-router', (_req, res) => res.json({ message: 'router internal works' }));

@@ -1,9 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import { JWT_SECRET, JWT_EXPIRY } from '../config/constants.js';
-
-const prisma = new PrismaClient();
 
 export class AuthService {
   async registerCompany(email: string, password: string, companyName: string, category: string) {
