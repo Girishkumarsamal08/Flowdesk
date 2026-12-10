@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getApiBaseUrl } from "@/lib/api";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -10,7 +11,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState<'overview' | 'tickets' | 'settings'>('overview');
 
-  const apiBase = typeof window !== 'undefined' ? `http://${window.location.hostname}:5001` : 'http://localhost:5001';
+  const apiBase = getApiBaseUrl();
 
   const fetchCompanyData = async () => {
     const token = localStorage.getItem("token");

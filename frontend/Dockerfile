@@ -8,7 +8,8 @@ RUN npm install --frozen-lockfile 2>/dev/null || npm install
 
 COPY . .
 
-# Build Next.js (standalone mode enabled in next.config.ts)
+# Build Next.js (standalone mode enabled when DOCKER_BUILD=true)
+ENV DOCKER_BUILD=true
 RUN npm run build
 
 # ─── Stage 2: Production ───────────────────────────────────────────────────────

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { apiUrl } from "@/lib/api";
 
 export default function KnowledgeBasePage() {
   const [text, setText] = useState("");
@@ -19,8 +20,7 @@ export default function KnowledgeBasePage() {
     setStatus("Uploading to Vector Database...");
 
     try {
-      const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
-      const res = await fetch(`http://${hostname}:5001/api/knowledge-base`, {
+      const res = await fetch(apiUrl('/api/knowledge-base'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ companyId, text })

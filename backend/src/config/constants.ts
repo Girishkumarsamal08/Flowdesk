@@ -18,5 +18,5 @@ export const ISSUE_CATEGORIES = [
   'general_inquiry',
 ] as const;
 
-export const UPLOAD_DIR = 'uploads/';
+export const UPLOAD_DIR = process.env.VERCEL ? '/tmp/uploads/' : 'uploads/';
 export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB

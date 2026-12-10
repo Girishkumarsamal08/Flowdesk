@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, use, useEffect, useRef } from "react";
+import { apiUrl } from "@/lib/api";
 
 export default function ChatbotWidget({ params }: { params: Promise<{ companyId: string }> }) {
   const resolvedParams = use(params);
@@ -31,17 +32,17 @@ export default function ChatbotWidget({ params }: { params: Promise<{ companyId:
   useEffect(() => {
     const fetchCompany = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/api/companies/me`, {
-          headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-        });
+        const res = await fetch(apiUrl(`/api/companies/${companyId}`));
         if (res.ok) {
           const data = await res.json();
-          setCompanyName(data.companyName);
+          if (data.company?.companyName) {
+            setCompanyName(data.company.companyName);
+          }
         }
-      } catch (e) {}
+      } catch {}
     };
     fetchCompany();
-  }, []);
+  }, [companyId]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,8 +56,7 @@ export default function ChatbotWidget({ params }: { params: Promise<{ companyId:
     setIsLoading(true);
 
     try {
-      const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
-      const res = await fetch(`http://${hostname}:5001/api/chat`, {
+      const res = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ companyId, message: userMessage })

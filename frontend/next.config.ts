@@ -4,9 +4,9 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
 
   // Required for Docker deployment — bundles a minimal standalone Node server
-  output: 'standalone',
+  ...(process.env.DOCKER_BUILD === 'true' ? { output: 'standalone' as const } : {}),
 
-  // Allow images from the backend API domain in production
+  // Allow images from backend/frontend deployment domains in production
   images: {
     remotePatterns: [
       {
@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: '**.railway.app',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.vercel.app',
       },
     ],
   },

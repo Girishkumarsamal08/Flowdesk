@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { getApiBaseUrl } from "@/lib/api";
 
 export default function ExecutiveDashboard() {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function ExecutiveDashboard() {
   const [activeTicket, setActiveTicket] = useState<any>(null);
   const [msg, setMsg] = useState('');
 
-  const apiBase = typeof window !== 'undefined' ? `http://${window.location.hostname}:5001` : 'http://localhost:5001';
+  const apiBase = getApiBaseUrl();
   const getToken = () => localStorage.getItem('token') || '';
 
   const fetchData = async () => {
@@ -32,11 +33,15 @@ export default function ExecutiveDashboard() {
   const handleReply = async () => {
     if (!activeTicket || !replyText.trim()) return;
     try {
-      await fetch(`${apiBase}/api/executive/reply`, {
+      const res = await fetch(`${apiBase}/api/executive/reply`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`,
+        },
         body: JSON.stringify({ inquiryId: activeTicket.id, content: replyText }),
       });
+      if (!res.ok) throw new Error();
       setReplyText('');
       setMsg('Reply sent successfully!');
       setTimeout(() => setMsg(''), 3000);

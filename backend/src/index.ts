@@ -16,10 +16,30 @@ const port = process.env.PORT || 5001;
 
 // ── CORS ───────────────────────────────────────────────────────────────────────
 // Allow all origins in development; restrict via ALLOWED_ORIGIN in production.
-const allowedOrigin = process.env.ALLOWED_ORIGIN || '*';
+// Supports comma-separated origins and wildcard subdomains (e.g. https://*.vercel.app).
+const normalizeOrigin = (value: string) => value.trim().replace(/\/+$/, '');
+const rawAllowedOrigin = process.env.ALLOWED_ORIGIN?.trim() || '*';
+const allowedOrigins = rawAllowedOrigin
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const isOriginAllowed = (origin?: string): boolean => {
+  if (!origin || allowedOrigins.includes('*')) return true;
+  const normalized = normalizeOrigin(origin);
+  return allowedOrigins.some((pattern) => {
+    if (pattern === normalized) return true;
+    if (pattern.includes('*')) {
+      const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+      return new RegExp(`^${escaped}$`).test(normalized);
+    }
+    return false;
+  });
+};
+
 app.use(
   cors({
-    origin: allowedOrigin,
+    origin: (origin, callback) => callback(null, isOriginAllowed(origin)),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
@@ -33,10 +53,12 @@ app.use((req, _res, next) => {
   next();
 });
 
-// ── Health check (used by Railway, Render, Docker, etc.) ──────────────────────
-app.get('/health', (_req, res) => {
+// ── Health check (used by Vercel, Railway, Render, Docker, etc.) ──────────────
+const healthHandler = (_req: any, res: any) => {
   res.json({ status: 'ok', message: 'Flowdesk Backend API is running', version: '2.0.0' });
-});
+};
+app.get('/health', healthHandler);
+app.get('/api/health', healthHandler);
 
 // ── API Routes ─────────────────────────────────────────────────────────────────
 registerRoutes(app);
@@ -50,17 +72,21 @@ app.use((err: any, _req: any, res: any, _next: any) => {
   });
 });
 
-// ── Start ──────────────────────────────────────────────────────────────────────
-app.listen(port as number, '0.0.0.0', () => {
-  console.log(`\n🚀 Flowdesk AI Support OS — running on http://0.0.0.0:${port}`);
-  console.log(`   Health:    http://localhost:${port}/health`);
-  console.log(`   Chat API:  http://localhost:${port}/api/chat`);
-  console.log(`   Companies: http://localhost:${port}/api/companies\n`);
+// ── Start (skip binding a port when running on Vercel Serverless / Fluid Compute) ──
+if (!process.env.VERCEL) {
+  app.listen(port as number, '0.0.0.0', () => {
+    console.log(`\n🚀 Flowdesk AI Support OS — running on http://0.0.0.0:${port}`);
+    console.log(`   Health:    http://localhost:${port}/health`);
+    console.log(`   Chat API:  http://localhost:${port}/api/chat`);
+    console.log(`   Companies: http://localhost:${port}/api/companies\n`);
 
-  if (!process.env.GROQ_API_KEY && !process.env.OPENAI_API_KEY) {
-    console.warn('⚠️  WARNING: No AI API key found. Set GROQ_API_KEY or OPENAI_API_KEY in .env');
-  }
-  if (!process.env.ADMIN_SECRET) {
-    console.warn('⚠️  WARNING: ADMIN_SECRET not set. Admin routes will reject all requests.');
-  }
-});
+    if (!process.env.GROQ_API_KEY && !process.env.OPENAI_API_KEY) {
+      console.warn('⚠️  WARNING: No AI API key found. Set GROQ_API_KEY or OPENAI_API_KEY in .env');
+    }
+    if (!process.env.ADMIN_SECRET) {
+      console.warn('⚠️  WARNING: ADMIN_SECRET not set. Admin routes will reject all requests.');
+    }
+  });
+}
+
+export default app;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { getApiBaseUrl } from "@/lib/api";
 
 export default function ObservabilityPage() {
   const router = useRouter();
@@ -10,7 +11,7 @@ export default function ObservabilityPage() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState('');
 
-  const apiBase = typeof window !== 'undefined' ? `http://${window.location.hostname}:5001` : 'http://localhost:5001';
+  const apiBase = getApiBaseUrl();
   const getToken = () => localStorage.getItem('token') || '';
 
   const fetchObservability = async (id: string) => {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getApiBaseUrl } from "@/lib/api";
 
 const DEFAULT_MAPPINGS: Record<string, string> = {
   'Customer Profile': '/customer',
@@ -41,7 +42,7 @@ export default function OnboardingPage() {
   const [kbFiles, setKbFiles] = useState<any[]>([]);
   const [uploadedDocs, setUploadedDocs] = useState<any[]>([]);
 
-  const apiBase = typeof window !== 'undefined' ? `http://${window.location.hostname}:5001` : 'http://localhost:5001';
+  const apiBase = getApiBaseUrl();
   const getToken = () => localStorage.getItem('token') || '';
 
   useEffect(() => {
@@ -62,9 +63,9 @@ export default function OnboardingPage() {
     setLoading(true);
     for (const file of kbFiles) {
       const fd = new FormData();
-      fd.append('kbFile', file);
+      fd.append('file', file);
       try {
-        const res = await fetch(`${apiBase}/api/companies/upload-kb`, {
+        const res = await fetch(`${apiBase}/api/companies/upload`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${getToken()}` },
           body: fd,

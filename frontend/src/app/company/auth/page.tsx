@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { apiUrl } from "@/lib/api";
 
 const CATEGORIES = [
   { id: 'SaaS', label: 'SaaS / Tech', icon: '⚡' },
@@ -45,9 +46,8 @@ export default function AuthPage() {
 
     try {
       const endpoint = isLogin ? "/api/companies/login" : "/api/companies/register";
-      const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
 
-      const res = await fetch(`http://${hostname}:5001${endpoint}`, {
+      const res = await fetch(apiUrl(endpoint), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

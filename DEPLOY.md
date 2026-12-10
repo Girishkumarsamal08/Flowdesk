@@ -8,7 +8,30 @@ Flowdesk is a monorepo with:
 
 ---
 
-## Option 1: Render (Recommended)
+## Option 0: Full-Stack on Vercel Services (Beta)
+
+Flowdesk is configured with a root [`vercel.json`](./vercel.json) to deploy both `frontend` (Next.js) and `backend` (Express) together as a single Vercel project using [Vercel Services](https://vercel.com/docs/services) (Beta on all plans).
+
+- **Routing**: `/api/(.*)` routes to `backend`; `/(.*)` routes to `frontend`.
+- **Bindings**: `frontend` binds `backend` via `BACKEND_URL` for private server-to-server calls; browser requests use same-origin `/api/*` paths.
+- **Database**: Provision an external PostgreSQL database (e.g. Neon, Supabase, or Vercel Marketplace Postgres) and set `DATABASE_URL` in the Vercel project environment variables.
+
+### Local development with Services
+
+```bash
+npx vercel dev
+```
+
+### Deploy to Vercel
+
+1. Push your repo to GitHub and import the **repository root** (do not set a subdirectory) in [vercel.com/new](https://vercel.com/new).
+2. Add the project environment variables (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_SECRET`, `GROQ_API_KEY` or `OPENAI_API_KEY`). Leave `NEXT_PUBLIC_API_URL` unset so the browser uses same-origin `/api/*` rewrites.
+3. Run `npx vercel --prod` or trigger a deploy from GitHub.
+4. Verify `/api/health` returns `{"status":"ok",...}` and `/company/auth` loads.
+
+---
+
+## Option 1: Render (Backend) + Vercel (Frontend)
 
 Render provides free-tier managed PostgreSQL and easy Node.js deployments.
 
@@ -29,9 +52,48 @@ Render provides free-tier managed PostgreSQL and easy Node.js deployments.
    - Build and deploy the backend
    - Run `prisma migrate deploy` on first boot
 
-6. **Frontend**: Deploy separately to [Vercel](https://vercel.com):
-   - Root directory: `frontend`
-   - Set `NEXT_PUBLIC_API_URL` to your Render backend URL (e.g. `https://flowdesk-backend.onrender.com`)
+6. **Frontend (Vercel)**: Deploy `frontend/` to [Vercel](https://vercel.com) following [Vercel Deployment](#frontend-on-vercel-recommended) below.
+
+---
+
+## Frontend on Vercel (Recommended)
+
+`frontend/` is pre-configured with [`frontend/vercel.json`](./frontend/vercel.json) and uses `NEXT_PUBLIC_API_URL` via [`frontend/src/lib/api.ts`](./frontend/src/lib/api.ts).
+
+### Option A: Vercel Dashboard (GitHub Auto-Deploy)
+
+1. Push your latest commits to GitHub.
+2. Go to [vercel.com/new](https://vercel.com/new) and import your `Flowdesk` repository.
+3. Configure project settings:
+   - **Root Directory**: `frontend`
+   - **Framework Preset**: `Next.js` (auto-detected)
+   - **Install Command**: `pnpm install` (or leave default)
+   - **Build Command**: `pnpm run build` (or leave default)
+4. Add Environment Variable (for **Production**, and optionally **Preview**):
+   - `NEXT_PUBLIC_API_URL` = `https://your-backend-url` (no trailing slash, e.g. `https://flowdesk-backend.onrender.com`)
+5. Click **Deploy**.
+6. Update your **Backend** `ALLOWED_ORIGIN` environment variable to allow your Vercel domain(s), for example:
+   ```env
+   ALLOWED_ORIGIN=https://your-app.vercel.app,https://*.vercel.app
+   ```
+   Then restart/redeploy the backend so CORS picks up the new origin.
+
+### Option B: Vercel CLI
+
+```bash
+cd frontend
+npx vercel login
+npx vercel link
+npx vercel env add NEXT_PUBLIC_API_URL production
+npx vercel --prod
+```
+
+### Post-Deploy Verification
+
+1. **Backend health**: `curl https://your-backend-url/health` → `{"status":"ok",...}`
+2. **Frontend & Auth**: Open `https://your-app.vercel.app/company/auth` and register/log in.
+3. **Onboarding & KB upload**: Open `/company/onboarding`, upload a KB file, and save API config.
+4. **Embeddable Widget**: Open `https://your-app.vercel.app/widget/<companyId>` and send a test chat message.
 
 ---
 
