@@ -7,11 +7,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });   // Flowdesk/.env
 dotenv.config({ path: path.resolve(__dirname, '../.env') });      // backend/.env (override)
 
-import express from 'express';
+import express, { type Application } from 'express';
 import cors from 'cors';
 import { registerRoutes } from './routes/index.js';
 
-const app = express();
+const app: Application = express();
 const port = process.env.PORT || 5001;
 
 // ── CORS ───────────────────────────────────────────────────────────────────────

@@ -1,8 +1,8 @@
-import express from 'express';
+import express, { type Router } from 'express';
 import { authenticate } from '../middleware/auth.js';
 import inquiryController from '../controllers/inquiryController.js';
 
-const router = express.Router();
+const router: Router = express.Router();
 
 // Get all inquiries for authenticated company
 router.get('/', authenticate, (req, res) => inquiryController.getAllInquiries(req, res));

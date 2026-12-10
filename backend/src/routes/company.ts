@@ -1,10 +1,10 @@
-import express from 'express';
+import express, { type Router } from 'express';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
 import companyController from '../controllers/companyController.js';
 import { UPLOAD_DIR } from '../config/constants.js';
 
-const router = express.Router();
+const router: Router = express.Router();
 const upload = multer({ dest: UPLOAD_DIR });
 
 // ── Smoke-test ────────────────────────────────────────────────────────────────

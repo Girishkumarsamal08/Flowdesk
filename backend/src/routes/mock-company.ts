@@ -1,6 +1,6 @@
-import express from 'express';
+import express, { type Router } from 'express';
 
-const router = express.Router();
+const router: Router = express.Router();
 
 // Mock database in memory for local demo/testing
 const mockCustomers: Record<string, any> = {

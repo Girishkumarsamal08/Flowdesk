@@ -1,10 +1,10 @@
-import express from 'express';
+import express, { type Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import yaml from 'js-yaml';
 import { authenticate } from '../middleware/auth.js';
 
 
-const router = express.Router();
+const router: Router = express.Router();
 const prisma = new PrismaClient();
 
 interface ExtractedParameter {

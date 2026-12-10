@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type Router } from 'express';
 import { ChatGroq } from '@langchain/groq';
 import { ChatOpenAI } from '@langchain/openai';
 import { PrismaClient, Prisma } from '@prisma/client';
@@ -6,7 +6,7 @@ import { authenticate } from '../middleware/auth.js';
 import { ensureVectorStoreLoaded } from '../utils/vectorStore.js';
 
 const prisma = new PrismaClient();
-const router = express.Router();
+const router: Router = express.Router();
 
 
 // AI Provider Selection

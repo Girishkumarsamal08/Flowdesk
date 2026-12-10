@@ -1,8 +1,8 @@
-import express from 'express';
+import express, { type Router } from 'express';
 import adminController from '../controllers/adminController.js';
 import { adminAuth } from '../middleware/adminAuth.js';
 
-const router = express.Router();
+const router: Router = express.Router();
 
 // All admin routes require Authorization: Admin <ADMIN_SECRET>
 // Set ADMIN_SECRET in your .env before deploying.
